@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Germany Finance Poll</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+font-family:Arial;
+background:#0b0b0b;
+color:#f3f3f3;
+display:flex;
+justify-content:center;
+padding:40px;
+}
+
+.poll{
+background:#2b2b2b;
+padding:25px;
+border-radius:12px;
+width:500px;
+}
+
+button{
+background:#1f4d3a;
+border:none;
+color:white;
+padding:10px 16px;
+border-radius:8px;
+cursor:pointer;
+margin-top:15px;
+}
+
+.option{
+display:block;
+margin:8px 0;
+}
+
+.hidden{
+display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="poll">
+
+<div id="q1">
+<h3>Do you live in Germany?</h3>
+
+<label class="option">
+<input type="radio" name="germany" value="yes"> Yes
+</label>
+
+<label class="option">
+<input type="radio" name="germany" value="no"> No
+</label>
+
+<button onclick="next1()">Continue</button>
+</div>
+
+
+<div id="q2" class="hidden">
+
+<h3>How is your financial situation today compared to three years ago?</h3>
+
+<label class="option">
+<input type="radio" name="finance" value="Better"> Better
+</label>
+
+<label class="option">
+<input type="radio" name="finance" value="Same"> Same
+</label>
+
+<label class="option">
+<input type="radio" name="finance" value="Worse"> Worse
+</label>
+
+<button onclick="finish()">Continue</button>
+
+</div>
+
+
+<div id="thanks" class="hidden">
+<h3>Thanks for participating!</h3>
+</div>
+
+
+<div id="results" class="hidden">
+<h3>Results</h3>
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<script>
+
+let votes = JSON.parse(localStorage.getItem("pollvotes")) || {
+Better:0,
+Same:0,
+Worse:0
+};
+
+function next1(){
+
+let answer = document.querySelector('input[name="germany"]:checked');
+
+if(!answer) return;
+
+if(answer.value==="yes"){
+document.getElementById("q1").classList.add("hidden");
+document.getElementById("q2").classList.remove("hidden");
+}
+
+else{
+document.getElementById("q1").classList.add("hidden");
+document.getElementById("thanks").classList.remove("hidden");
+}
+
+}
+
+
+function finish(){
+
+let answer = document.querySelector('input[name="finance"]:checked');
+
+if(!answer) return;
+
+votes[answer.value]++;
+
+localStorage.setItem("pollvotes",JSON.stringify(votes));
+
+document.getElementById("q2").classList.add("hidden");
+document.getElementById("results").classList.remove("hidden");
+
+draw();
+
+}
+
+
+function draw(){
+
+new Chart(
+document.getElementById("chart"),
+{
+type:"bar",
+
+data:{
+labels:["Better","Same","Worse"],
+
+datasets:[{
+data:[
+votes.Better,
+votes.Same,
+votes.Worse
+],
+
+backgroundColor:[
+"#1f4d3a",
+"#8b5a2b",
+"#555"
+]
+
+}]
+},
+
+options:{
+plugins:{legend:{display:false}},
+scales:{y:{beginAtZero:true}}
+}
+
+}
+);
+
+}
+
+</script>
+
+</body>
+</html>
